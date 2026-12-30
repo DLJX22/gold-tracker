@@ -1,0 +1,30 @@
+# filename: .github/workflows/fetch_gold.yml
+name: fetch-gold
+
+# 只能手動執行
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 取得程式碼
+      - uses: actions/checkout@v4
+
+      # 安裝 Python 與瀏覽器
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.55.0
+      - run: playwright install --with-deps chromium
+
+      # 抓取資料
+      - run: python fetch_gold.py
+
+      # 保存 CSV 供下載
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gold-csv
+          path: gold.csv
